@@ -59,3 +59,5 @@
 .cm-drow{display:flex;align-items:center;gap:8px}
 .cm-drow img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto}
 .cm-drow span{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.cm-msg a.cm-wa{color:#128c4a;font-weight:700;white-space:nowrap}
+.cm-msg a.cm-wa::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#25d366;margin-right:.3em;vertical-align:.08em}

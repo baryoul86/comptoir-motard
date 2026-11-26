@@ -5,15 +5,15 @@
     fr: { tip: 'Parle avec moi 💬', sub: 'Assistante du magasin', ph: 'Écrivez votre message…', send: 'Envoyer',
       hello: 'Bonjour ! Je suis l’assistante de Comptoir Motard. Posez-moi vos questions sur nos produits, une pièce pour votre moto, nos horaires… Je vous réponds en français, en anglais ou en arabe.',
       show: 'Voir les photos sur le site', order: 'Envoyer ma commande sur WhatsApp', orderMsg: 'Bonjour, je souhaite commander : ', src: 'Sources : ',
-      err: 'Désolée, je n’arrive pas à répondre pour le moment. Écrivez-nous directement sur WhatsApp :', wa: 'Ouvrir WhatsApp', von: 'Couper la voix', voff: 'Activer la voix', mic: 'Parler au micro', micOn: 'Je vous écoute…', micNo: 'Micro bloqué : autorisez le micro pour ce site dans votre navigateur, puis réessayez.' },
+      err: 'Désolée, je n’arrive pas à répondre pour le moment. Écrivez-nous directement sur WhatsApp :', wa: 'Ouvrir WhatsApp', von: 'Couper la voix', voff: 'Activer la voix', mic: 'Parler au micro', micOn: 'Je vous écoute… touchez le micro pour envoyer', micErr: 'Le micro ne fonctionne pas pour le moment. Vous pouvez écrire votre message.', micNone: 'Aucun micro trouvé sur cet appareil.', micShort: 'Je n’ai rien entendu. Touchez le micro, parlez, puis touchez-le encore pour envoyer.', micEmpty: 'Je n’ai pas compris. Pouvez-vous répéter ou écrire votre message ?', micNo: 'Micro bloqué : autorisez le micro pour ce site dans votre navigateur, puis réessayez.' },
     en: { tip: 'Talk to me 💬', sub: 'Shop assistant', ph: 'Type your message…', send: 'Send',
       hello: 'Hello! I’m the Comptoir Motard assistant. Ask me about our products, a part for your motorcycle, our opening hours… I can answer in English, French or Arabic.',
       show: 'See the photos on the site', order: 'Send my order on WhatsApp', orderMsg: 'Bonjour, je souhaite commander : ', src: 'Sources: ',
-      err: 'Sorry, I can’t answer right now. Please message us directly on WhatsApp:', wa: 'Open WhatsApp', von: 'Mute voice', voff: 'Turn voice on', mic: 'Speak', micOn: 'Listening…', micNo: 'Microphone blocked: allow the microphone for this site in your browser, then try again.' },
+      err: 'Sorry, I can’t answer right now. Please message us directly on WhatsApp:', wa: 'Open WhatsApp', von: 'Mute voice', voff: 'Turn voice on', mic: 'Speak', micOn: 'Listening… tap the mic to send', micErr: 'The microphone isn’t working right now. You can type your message.', micNone: 'No microphone found on this device.', micShort: 'I didn’t hear anything. Tap the mic, speak, then tap it again to send.', micEmpty: 'I didn’t catch that. Could you repeat or type your message?', micNo: 'Microphone blocked: allow the microphone for this site in your browser, then try again.' },
     ar: { tip: 'تكلّم معي 💬', sub: 'مساعدة المتجر', ph: 'اكتب رسالتك…', send: 'إرسال',
       hello: 'مرحباً! أنا مساعدة متجر Comptoir Motard. اسألني عن منتجاتنا، عن قطعة لدراجتك، أو عن أوقات العمل… أجيبك بالعربية أو الفرنسية أو الإنجليزية.',
       show: 'شاهد الصور في الموقع', order: 'أرسل طلبي عبر واتساب', orderMsg: 'مرحباً، أريد طلب: ', src: 'المصادر: ',
-      err: 'عذراً، لا أستطيع الإجابة الآن. راسلنا مباشرة على واتساب:', wa: 'فتح واتساب', von: 'إيقاف الصوت', voff: 'تشغيل الصوت', mic: 'تكلّم بالميكروفون', micOn: 'أسمعك…', micNo: 'الميكروفون محظور: اسمح باستخدام الميكروفون لهذا الموقع في المتصفح ثم حاول مرة أخرى.' }
+      err: 'عذراً، لا أستطيع الإجابة الآن. راسلنا مباشرة على واتساب:', wa: 'فتح واتساب', von: 'إيقاف الصوت', voff: 'تشغيل الصوت', mic: 'تكلّم بالميكروفون', micOn: 'أسمعك… اضغط على الميكروفون للإرسال', micErr: 'الميكروفون لا يعمل الآن. يمكنك كتابة رسالتك.', micNone: 'لا يوجد ميكروفون في هذا الجهاز.', micShort: 'لم أسمع شيئاً. اضغط على الميكروفون وتكلّم ثم اضغط مرة أخرى للإرسال.', micEmpty: 'لم أفهم. هل يمكنك الإعادة أو كتابة رسالتك؟', micNo: 'الميكروفون محظور: اسمح باستخدام الميكروفون لهذا الموقع في المتصفح ثم حاول مرة أخرى.' }
   };
   var lang = 'fr';
   try { var s = localStorage.getItem('cm-lang'); if (T[s]) lang = s; else { var n = (navigator.language || '').slice(0, 2); if (T[n]) lang = n; } } catch (e) {}
@@ -49,9 +49,10 @@
   var log = el('div', 'cm-log'); log.setAttribute('aria-live', 'polite');
   var form = el('form', 'cm-form'), input = el('input'), send = el('button');
   input.type = 'text'; input.maxLength = 500; input.autocomplete = 'off'; input.setAttribute('dir', 'auto'); send.type = 'submit';
+  var MR = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false, mic = null;
   form.appendChild(input);
-  if (SR) {
+  if (MR || SR) {
     mic = el('button', 'cm-mic'); mic.type = 'button';
     mic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9Z"/></svg>';
     form.appendChild(mic);
@@ -140,8 +141,15 @@
   // Texte -> nœuds sûrs : seuls les liens http(s) deviennent cliquables.
   function fill(node, text) {
     node.textContent = '';
-    var re = /\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g, last = 0, m;
+    var re = /\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])|(\+?\d[\d \u00a0.\-]{7,16}\d)/g, last = 0, m;
     while ((m = re.exec(text))) {
+      if (m[4]) { // le numéro du magasin devient un lien WhatsApp
+        var dg = m[4].replace(/\D/g, '').replace(/^00/, '');
+        if (dg !== '0' + WA.slice(3) && dg !== WA) continue;
+        if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var w = el('a', 'cm-wa', m[4]); w.href = waLink(); w.target = '_blank'; w.rel = 'noopener'; node.appendChild(w); last = re.lastIndex;
+        continue;
+      }
       if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
       var a = el('a', null, m[1] || m[3].replace(/^https?:\/\/(www\.)?/, '').split('/')[0]);
       a.href = m[2] || m[3]; a.target = '_blank'; a.rel = 'noopener nofollow'; node.appendChild(a); last = re.lastIndex;
@@ -345,19 +353,105 @@
   }
 
   // ---------- micro ----------
-  function stopMic() { listening = false; if (mic) mic.classList.remove('on'); input.placeholder = T[lang].ph; try { if (rec) rec.abort(); } catch (e) {} rec = null; }
+  // Méthode principale : on enregistre la voix (MediaRecorder) et le serveur la transcrit (api/transcribe).
+  // Secours : reconnaissance vocale du navigateur, si l'enregistrement n'existe pas.
+  var recState = null;
+  function micUi(on) { listening = on; if (mic) mic.classList.toggle('on', on); input.placeholder = on ? T[lang].micOn : T[lang].ph; }
+  function endRec() { // arrête l'enregistrement ; l'envoi se fait dans onstop
+    var st = recState; if (!st) return;
+    clearTimeout(st.timer); clearInterval(st.poll);
+    try { if (st.mr && st.mr.state !== 'inactive') st.mr.stop(); } catch (e) {}
+    try { st.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (st.ctx) st.ctx.close(); } catch (e) {}
+  }
+  function stopMic() { // annule sans envoyer
+    if (recState) { recState.cancelled = true; endRec(); recState = null; }
+    try { if (rec) rec.abort(); } catch (e) {} rec = null;
+    micUi(false);
+  }
+  function micSay(msg) { micUi(false); if (!busy) say(msg, null, []); }
+  function pickType() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+    for (var i = 0; i < c.length; i++) { try { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} }
+    return '';
+  }
+  function transcribe(blob) {
+    busy = true; send.disabled = true;
+    var wait = el('div', 'cm-msg cm-me'), dots = el('span', 'cm-dots'); dots.appendChild(el('i')); dots.appendChild(el('i')); dots.appendChild(el('i')); wait.appendChild(dots); log.appendChild(wait); scroll();
+    function done(text, err) {
+      wait.remove(); busy = false; send.disabled = false;
+      var q = (text || '').trim();
+      if (q) ask(q.slice(0, 500)); else say(err ? T[lang].micErr : T[lang].micEmpty, null, []);
+    }
+    var fr = new FileReader();
+    fr.onerror = function () { done('', true); };
+    fr.onload = function () {
+      var b64 = String(fr.result).split(',')[1] || '';
+      fetch('api/transcribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: b64, type: blob.type, lang: lang }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'err'); return j; }); })
+        .then(function (j) { done(j.text, false); }, function () { done('', true); });
+    };
+    fr.readAsDataURL(blob);
+  }
+  function startRecording(ctx) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      if (!listening || !document.documentElement.classList.contains('cm-open')) { try { if (ctx) ctx.close(); } catch (e) {} stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      var type = pickType(), mr;
+      try { mr = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream); }
+      catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); return micSay(T[lang].micErr); }
+      var st = recState = { stream: stream, mr: mr, chunks: [], cancelled: false, t0: Date.now(), ctx: ctx };
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) st.chunks.push(e.data); };
+      mr.onstop = function () {
+        if (recState === st) recState = null;
+        micUi(false);
+        if (st.cancelled) return;
+        var blob = new Blob(st.chunks, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] });
+        if (Date.now() - st.t0 < 700 || blob.size < 1200) return say(T[lang].micShort, null, []);
+        transcribe(blob);
+      };
+      mr.onerror = function () { st.cancelled = true; endRec(); micSay(T[lang].micErr); };
+      mr.start(250);
+      micUi(true);
+      st.timer = setTimeout(endRec, 30000); // 30 secondes au maximum
+      // arrêt automatique quand la personne a fini de parler
+      try {
+        if (ctx) {
+          var an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+          var buf = new Uint8Array(an.fftSize), spoke = false, quiet = Date.now();
+          st.poll = setInterval(function () {
+            if (ctx.state !== 'running') return;
+            an.getByteTimeDomainData(buf); var max = 0;
+            for (var i = 0; i < buf.length; i++) { var v = Math.abs(buf[i] - 128); if (v > max) max = v; }
+            if (max > 14) { spoke = true; quiet = Date.now(); }
+            else if (spoke && Date.now() - quiet > 1800) endRec();
+            else if (!spoke && Date.now() - st.t0 > 12000) endRec();
+          }, 120);
+        }
+      } catch (e) {}
+    }, function (err) {
+      try { if (ctx) ctx.close(); } catch (e) {}
+      var n = err && err.name;
+      micSay(n === 'NotAllowedError' || n === 'SecurityError' ? T[lang].micNo : n === 'NotFoundError' || n === 'OverconstrainedError' ? T[lang].micNone : T[lang].micErr);
+    });
+  }
   if (mic) mic.addEventListener('click', function () {
-    if (listening) { try { rec.stop(); } catch (e) { stopMic(); } return; }
+    if (listening) { if (recState) endRec(); else { try { rec.stop(); } catch (e) { stopMic(); } } return; }
     if (busy || adm.on) return;
     hush(); unlock();
+    if (MR) {
+      var ctx = null; // créé pendant le toucher, sinon certains téléphones le bloquent
+      try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) { ctx = new AC(); if (ctx.resume) ctx.resume(); } } catch (e) { ctx = null; }
+      micUi(true);
+      return startRecording(ctx);
+    }
     var heard = '', r;
-    try { r = rec = new SR(); } catch (e) { return; }
+    try { r = rec = new SR(); } catch (e) { return micSay(T[lang].micErr); }
     r.lang = { fr: 'fr-FR', en: 'en-US', ar: 'ar-MA' }[lang]; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-    r.onstart = function () { listening = true; mic.classList.add('on'); input.value = ''; input.placeholder = T[lang].micOn; };
+    r.onstart = function () { micUi(true); input.value = ''; };
     r.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t.trim(); input.value = heard; };
-    r.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopMic(); if (!busy) say(T[lang].micNo, null, []); } };
-    r.onend = function () { var q = heard; stopMic(); if (q && !busy) { input.value = ''; ask(q.slice(0, 500)); } };
-    try { r.start(); } catch (e) { stopMic(); }
+    r.onerror = function (e) { var q = e.error; rec = null; micSay(q === 'not-allowed' || q === 'service-not-allowed' ? T[lang].micNo : q === 'no-speech' || q === 'aborted' ? T[lang].micShort : T[lang].micErr); heard = ''; };
+    r.onend = function () { var q = heard; rec = null; micUi(false); if (q && !busy) { input.value = ''; ask(q.slice(0, 500)); } };
+    try { r.start(); } catch (e) { micSay(T[lang].micErr); }
   });
 
   form.addEventListener('submit', function (e) { e.preventDefault(); var q = input.value.trim(); if (!q || busy) return; input.value = ''; unlock(); ask(q); });
