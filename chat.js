@@ -17,7 +17,7 @@
   };
   var lang = 'fr';
   try { var s = localStorage.getItem('cm-lang'); if (T[s]) lang = s; else { var n = (navigator.language || '').slice(0, 2); if (T[n]) lang = n; } } catch (e) {}
-  var PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
+  var PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
   var history = [], busy = false, started = false, talkTimer = null;
   var voiceOn = true; try { if (localStorage.getItem('cm-voice') === '0') voiceOn = false; } catch (e) {}
   var aud = null, audUrl = null, speakId = 0, serverVoice = true, stopCur = null;

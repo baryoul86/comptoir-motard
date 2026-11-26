@@ -21,10 +21,10 @@
   function render(list) {
     var box = document.querySelector('#rayons .rayons'); if (!box) return;
     box.querySelectorAll('.prod[data-dyn]').forEach(function (n) { n.remove(); });
-    var frag = document.createDocumentFragment(), autres = false;
-    (list || []).forEach(function (p) { if (!p || !p.name || !p.cat || !Array.isArray(p.images)) return; var c = card(p); if (c) { frag.appendChild(c); if (p.cat === 'autres') autres = true; } });
+    var frag = document.createDocumentFragment(), used = {};
+    (list || []).forEach(function (p) { if (!p || !p.name || !p.cat || !Array.isArray(p.images)) return; var c = card(p); if (c) { frag.appendChild(c); used[p.cat] = true; } });
     box.insertBefore(frag, box.firstChild);
-    document.querySelectorAll('.chip[data-cat="autres"],.tile[href="#autres"]').forEach(function (n) { n.hidden = !autres; });
+    document.querySelectorAll('[data-dyncat]').forEach(function (n) { n.hidden = !used[n.getAttribute('data-dyncat')]; });
     if (window.cmRefresh) window.cmRefresh();
   }
   function load(fresh) {

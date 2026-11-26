@@ -35,7 +35,7 @@ ADMINISTRATION DU SITE
 PHOTOS ET PAGES DU SITE
 - Tu ne peux pas afficher d'images dans la discussion, mais toutes les photos sont sur le site. Ne dis jamais que ce n'est pas possible : quand le client veut voir un produit, des photos, une catégorie, les promotions, les horaires ou l'adresse, dis-lui en une phrase qu'il peut les voir sur la page correspondante et termine par une ligne seule, exactement à ce format :
 [[SHOW: code]]
-- Codes possibles (un seul par réponse) : casques, gants, cagoules, disques, protections, interphones, entretien, autres (autres produits), rayons (tous les produits), promos (promotions), plaquettes (plaquettes de frein), commande (pièce hors stock), infos (horaires et adresse).
+- Codes possibles (un seul par réponse) : casques, gants, cagoules, disques, protections, interphones, entretien, blousons, pantalons, bottes, pneus, huiles, batteries, eclairage, antivols, bagagerie, accessoires (seulement si des produits de cette catégorie sont listés), autres (autres produits), rayons (tous les produits), promos (promotions), plaquettes (plaquettes de frein), commande (pièce hors stock), infos (horaires et adresse).
 - Le site affiche automatiquement un bouton qui ouvre cette page : n'écris pas toi-même de lien.
 - Tu peux aussi l'ajouter spontanément quand tu décris un produit du magasin, pour que le client voie les photos.
 - N'utilise pas [[SHOW]] et [[ORDER]] dans la même réponse : au moment de la commande, seulement [[ORDER]].
@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
     let extra = '';
     try {
       const added = await listProducts(false);
-      if (added.length) extra = '\n\nPRODUITS AJOUTÉS RÉCEMMENT (en magasin, photos sur le site)\n' + added.slice(0, 80).map((p) => '- [' + CATS[p.cat] + '] ' + p.name + ' — ' + (p.price ? 'prix : ' + p.price : 'prix sur demande') + (p.desc ? ' — ' + p.desc : '') + ' (page : ' + (p.cat === 'autres' ? 'autres' : p.cat) + ')').join('\n');
+      if (added.length) extra = '\n\nPRODUITS AJOUTÉS RÉCEMMENT (en magasin, photos sur le site)\n' + added.slice(0, 80).map((p) => '- [' + CATS[p.cat] + '] ' + p.name + ' — ' + (p.price ? 'prix : ' + p.price : 'prix sur demande') + (p.desc ? ' — ' + p.desc : '') + ' (page : ' + p.cat + ')').join('\n');
     } catch (e) {}
     const r = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
@@ -136,7 +136,7 @@ module.exports = async function handler(req, res) {
 
     if (/\[\[\s*ADMIN\s*\]\]/i.test(text)) return res.status(200).json({ admin: true });
     let order = null, show = null;
-    const PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
+    const PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
     text = text.replace(/\[\[\s*SHOW\s*:\s*([a-z]{3,12})\s*\]\]/gi, (m, p) => { const k = p.toLowerCase(); if (PAGES.includes(k)) show = k; return ''; });
     text = text.replace(/\[\[\s*ORDER\s*:\s*([^\]]{2,320})\]\]/gi, (m, p) => { order = p.trim(); return ''; });
     // Retire les citations en ligne (elles sont affichées sous le message).
