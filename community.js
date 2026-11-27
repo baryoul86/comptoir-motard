@@ -42,7 +42,7 @@
     t1.appendChild(sv('textPath', { href: '#cmTop', startOffset: '50%' }, 'COMPTOIR MOTARD')); s.appendChild(t1);
     var t2 = sv('text', { fill: c, 'font-size': 30, 'font-weight': 800, 'letter-spacing': 5, 'font-family': 'Arial Black, Arial, sans-serif', 'text-anchor': 'middle', 'dominant-baseline': 'hanging' });
     t2.appendChild(sv('textPath', { href: '#cmBot', startOffset: '50%' }, 'BIKER CLUB · TÉMARA')); s.appendChild(t2);
-    [[96, 320], [544, 320]].forEach(function (p) { s.appendChild(sv('path', { d: 'M' + p[0] + ' ' + (p[1] - 14) + ' l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z', fill: c })); });
+    [[96, 320]].forEach(function (p) { s.appendChild(sv('path', { d: 'M' + p[0] + ' ' + (p[1] - 14) + ' l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z', fill: c })); });
     if (logoData) {
       s.appendChild(sv('rect', { x: 228, y: 146, width: 184, height: 144, rx: 18, fill: '#fff' }));
       s.appendChild(sv('image', { href: logoData, x: 236, y: 150, width: 168, height: 136, preserveAspectRatio: 'xMidYMid meet' }));
@@ -63,6 +63,13 @@
     s.appendChild(r);
     s.appendChild(sv('text', { x: 320, y: 452, fill: '#fff', 'font-size': 22, 'font-weight': 700, 'letter-spacing': 3, 'font-family': 'Courier New, monospace', 'text-anchor': 'middle' }, 'N° ' + m.code));
     s.appendChild(sv('text', { x: 320, y: 478, fill: '#bbb', 'font-size': 15, 'letter-spacing': 2, 'font-family': 'Arial, sans-serif', 'text-anchor': 'middle' }, 'DEPUIS ' + since(m.since)));
+    // sceau −10 %
+    var seal = sv('g', { transform: 'rotate(14 566 320)' });
+    seal.appendChild(sv('circle', { cx: 566, cy: 320, r: 62, fill: '#d8201f', stroke: '#fff', 'stroke-width': 5 }));
+    seal.appendChild(sv('circle', { cx: 566, cy: 320, r: 52, fill: 'none', stroke: '#fff', 'stroke-width': 1.5, 'stroke-dasharray': '4 5' }));
+    seal.appendChild(sv('text', { x: 566, y: 326, fill: '#fff', 'font-size': 36, 'font-weight': 900, 'font-family': 'Arial Black, Arial, sans-serif', 'text-anchor': 'middle' }, '−10%'));
+    seal.appendChild(sv('text', { x: 566, y: 350, fill: '#fff', 'font-size': 13, 'font-weight': 800, 'letter-spacing': 1.5, 'font-family': 'Arial, sans-serif', 'text-anchor': 'middle' }, 'MEMBRE'));
+    s.appendChild(seal);
     return s;
   }
 
@@ -89,7 +96,7 @@
     ov.textContent = '';
     var x = el('button', 'club-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer'); x.addEventListener('click', close);
     var wrap = el('div', 'club-big'); wrap.appendChild(badge(m));
-    var info = el('p', 'club-tip', 'Montrez ce badge en magasin et donnez votre nom et prénom pour profiter des réductions membres.');
+    var info = el('p', 'club-tip', 'Montrez ce badge en magasin et donnez votre nom et prénom : −10 % sur vos achats.');
     var dl = el('button', 'btn', 'Enregistrer le badge'); dl.type = 'button'; dl.addEventListener('click', function () { download(m, dl); });
     ov.appendChild(x); ov.appendChild(wrap); ov.appendChild(info); ov.appendChild(dl);
     ov.hidden = false; document.documentElement.classList.add('club-lock'); x.focus();
@@ -113,7 +120,7 @@
     card.appendChild(badge(m));
     card.addEventListener('click', function () { preview(m); });
     box.appendChild(card);
-    box.appendChild(el('p', 'club-tip', 'Touchez le badge pour l’ouvrir en grand. En magasin, montrez-le et donnez votre nom et prénom : vous profitez des réductions réservées aux membres.'));
+    box.appendChild(el('p', 'club-tip', 'Touchez le badge pour l’ouvrir en grand. En magasin, montrez-le et donnez votre nom et prénom : vous profitez de −10 % sur vos achats.'));
     var row = el('div', 'club-row');
     var big = el('button', 'btn', 'Voir en grand'); big.type = 'button'; big.addEventListener('click', function () { preview(m); });
     var dl = el('button', 'btn club-sec', 'Enregistrer le badge'); dl.type = 'button'; dl.addEventListener('click', function () { download(m, dl); });
