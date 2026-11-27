@@ -17,7 +17,7 @@
   };
   var lang = 'fr';
   try { var s = localStorage.getItem('cm-lang'); if (T[s]) lang = s; else { var n = (navigator.language || '').slice(0, 2); if (T[n]) lang = n; } } catch (e) {}
-  var PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
+  var PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'communaute', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
   var history = [], busy = false, started = false, talkTimer = null;
   var voiceOn = true; try { if (localStorage.getItem('cm-voice') === '0') voiceOn = false; } catch (e) {}
   var aud = null, audUrl = null, speakId = 0, serverVoice = true, stopCur = null;
@@ -258,6 +258,7 @@
     var b = botBox();
     b.appendChild(btn('Ajouter un produit', 'red', function () { adminAdd(); }));
     b.appendChild(btn('Supprimer un produit', '', function () { adminDelete(); }));
+    b.appendChild(btn('Membres du club (vérifier un badge)', '', function () { adminMembers(); }));
     b.appendChild(btn('Quitter', '', function () { adminQuit(); }));
     scroll();
   }
@@ -324,6 +325,33 @@
       next();
     });
     b.appendChild(f); scroll();
+  }
+  function adminMembers() {
+    if (!adm.token) return;
+    var b = botBox(), f = el('form', 'cm-aform'), q = el('input'), res = el('div'), msg = el('div', 'cm-amsg');
+    b.appendChild(el('b', null, 'Membres du club'));
+    q.type = 'text'; q.maxLength = 40; q.placeholder = 'Nom, prénom ou n° CM-…';
+    var go = btn('Chercher', 'red', function () {}); go.type = 'submit';
+    f.appendChild(field('Rechercher un membre', q)); f.appendChild(go); b.appendChild(f); b.appendChild(msg); b.appendChild(res);
+    function run() {
+      go.disabled = true; msg.textContent = 'Recherche…'; res.textContent = '';
+      post({ action: 'members', token: adm.token, q: q.value }).then(function (j) {
+        go.disabled = false;
+        if (expired(j)) return b.remove();
+        if (j.status !== 200) { msg.textContent = j.error === 'no_storage' ? 'Le stockage n’est pas activé sur Vercel.' : 'Recherche impossible. Réessayez.'; return; }
+        msg.textContent = (j.members.length ? j.members.length + ' résultat(s)' : 'Aucun membre trouvé') + ' · ' + j.total + ' membre(s) au total';
+        j.members.forEach(function (m) {
+          var r = el('div', 'cm-mrow');
+          r.appendChild(el('b', null, m.first + ' ' + m.last));
+          r.appendChild(el('span', null, m.code + ' · ' + m.brand + (m.model ? ' ' + m.model : '') + ' · depuis le ' + new Date(m.since).toLocaleDateString('fr-FR')));
+          res.appendChild(r);
+        });
+        scroll();
+      });
+    }
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); run(); });
+    b.appendChild(btn('Retour', '', function () { b.remove(); adminMenu(); }));
+    run(); scroll();
   }
   function adminDelete() {
     if (!adm.token) return;

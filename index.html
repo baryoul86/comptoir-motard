@@ -100,11 +100,12 @@ nav a{color:#eee;text-decoration:none;font-size:14px;padding:6px 12px}
     <a class="btn alt" href="tel:0628889066">Appeler 0628889066</a>
   </div>
 </header>
-<nav><a href="#accueil">← Accueil</a><a href="#promos">Promos</a><a href="#rayons">Produits</a><a href="#plaquettes">Plaquettes</a><a href="#commande">Hors stock</a><a href="#infos">Horaires & accès</a></nav>
+<nav><a href="#accueil">← Accueil</a><a href="#communaute">Communauté</a><a href="#promos">Promos</a><a href="#rayons">Produits</a><a href="#plaquettes">Plaquettes</a><a href="#commande">Hors stock</a><a href="#infos">Horaires & accès</a></nav>
 
 <section id="accueil" class="on"><div class="wrap">
   <h2>Nos produits</h2>
   <div class="tiles">
+    <a class="tile club" href="#communaute"><i class="th"></i>Communauté · mon badge motard</a>
     <a class="tile red" href="#promos" data-img="#promos img"><i class="th"></i>Promotions</a>
     <a class="tile" href="#casques" data-img='.prod[data-cat="casques"] img'><i class="th"></i>Casques</a>
     <a class="tile" href="#gants" data-img='.prod[data-cat="gants"] img'><i class="th"></i>Gants</a>
@@ -186,6 +187,11 @@ nav a{color:#eee;text-decoration:none;font-size:14px;padding:6px 12px}
   <a class="btn" href="https://wa.me/212628889066?text=Bonjour%2C%20je%20cherche%20une%20pi%C3%A8ce%20pour%20ma%20moto.%0AMarque%20%2F%20mod%C3%A8le%20%2F%20ann%C3%A9e%20%3A%20%0APi%C3%A8ce%20recherch%C3%A9e%20%3A%20">Commander sur WhatsApp</a>
 </div></section>
 
+<section id="communaute"><div class="wrap">
+  <h2>Communauté Comptoir Motard</h2>
+  <p>Rejoignez le club des motards de Comptoir Motard : inscrivez-vous gratuitement et recevez votre <b>badge motard</b> personnalisé. En magasin, montrez votre badge et donnez votre nom et prénom pour profiter des <b>réductions réservées aux membres</b>.</p>
+  <div id="cm-club"></div>
+</div></section>
 <section id="infos"><div class="wrap">
   <h2>Horaires d’hiver</h2>
   <table>
@@ -205,7 +211,7 @@ nav a{color:#eee;text-decoration:none;font-size:14px;padding:6px 12px}
 (function(){
   var root=document.documentElement,prods,chips=document.querySelectorAll('.chip');
   var cats={};chips.forEach(function(c){if(c.dataset.cat)cats[c.dataset.cat]=1;});
-  var views={accueil:1,promos:1,plaquettes:1,rayons:1,commande:1,infos:1};
+  var views={accueil:1,promos:1,plaquettes:1,rayons:1,commande:1,infos:1,communaute:1};
   function thumbs(){document.querySelectorAll('.tile[data-img]').forEach(function(t){var im=document.querySelector(t.dataset.img);if(im)t.querySelector('.th').style.backgroundImage='url("'+im.getAttribute('src')+'")';});}
   function show(keep){
     prods=document.querySelectorAll('.prod[data-cat]');
@@ -223,6 +229,7 @@ nav a{color:#eee;text-decoration:none;font-size:14px;padding:6px 12px}
 })();
 </script>
 <script src="products.js" defer></script>
+<script src="community.js" defer></script>
 <script src="chat.js" defer></script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}

@@ -2,6 +2,7 @@
 // À définir dans Vercel > Settings > Environment Variables : ADMIN_PASSWORD (au moins 10 caractères)
 // Le stockage des photos demande un « Blob store » public relié au projet (variable BLOB_READ_WRITE_TOKEN).
 const crypto = require('crypto');
+const { norm, listMembers } = require('../lib/members');
 const { CATS, configured, listProducts, uploadImage, addProduct, deleteProduct, text } = require('../lib/store');
 
 const SESSION_MS = 2 * 60 * 60 * 1000;
@@ -59,6 +60,13 @@ module.exports = async function handler(req, res) {
 
     if (!validToken(body.token)) return res.status(401).json({ error: 'session' });
     if (!configured()) return res.status(503).json({ error: 'no_storage' });
+
+    if (body.action === 'members') {
+      const q = norm(body.q).slice(0, 40);
+      const all = await listMembers(true);
+      const found = q ? all.filter((m) => norm(m.first + m.last + m.code + m.brand + m.model).includes(q) || norm(m.last + m.first).includes(q)) : all;
+      return res.status(200).json({ total: all.length, members: found.slice(0, 50) });
+    }
 
     if (body.action === 'list') return res.status(200).json({ products: await listProducts(true) });
 

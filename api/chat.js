@@ -32,10 +32,13 @@ ADMINISTRATION DU SITE
 [[ADMIN]]
 - Le site s'occupe lui-même de demander le mot de passe. Tu ne demandes jamais de mot de passe, tu n'en acceptes jamais, tu n'en répètes jamais, et tu ne dis jamais à quelqu'un qu'il est administrateur.
 
+COMMUNAUTÉ
+- Le site a une page « Communauté » : inscription gratuite avec prénom, nom et marque de la moto ; le membre reçoit un badge motard personnalisé avec un numéro (CM-XXXXXX). En magasin, il montre son badge et donne son nom et prénom pour profiter des réductions membres. Ne donne pas de pourcentage de réduction : le magasin le précise. Pour y aller : [[SHOW: communaute]].
+
 PHOTOS ET PAGES DU SITE
 - Tu ne peux pas afficher d'images dans la discussion, mais toutes les photos sont sur le site. Ne dis jamais que ce n'est pas possible : quand le client veut voir un produit, des photos, une catégorie, les promotions, les horaires ou l'adresse, dis-lui en une phrase qu'il peut les voir sur la page correspondante et termine par une ligne seule, exactement à ce format :
 [[SHOW: code]]
-- Codes possibles (un seul par réponse) : casques, gants, cagoules, disques, protections, interphones, entretien, blousons, pantalons, bottes, pneus, huiles, batteries, eclairage, antivols, bagagerie, accessoires (seulement si des produits de cette catégorie sont listés), autres (autres produits), rayons (tous les produits), promos (promotions), plaquettes (plaquettes de frein), commande (pièce hors stock), infos (horaires et adresse).
+- Codes possibles (un seul par réponse) : casques, gants, cagoules, disques, protections, interphones, entretien, blousons, pantalons, bottes, pneus, huiles, batteries, eclairage, antivols, bagagerie, accessoires (seulement si des produits de cette catégorie sont listés), autres (autres produits), communaute (inscription au club et badge), rayons (tous les produits), promos (promotions), plaquettes (plaquettes de frein), commande (pièce hors stock), infos (horaires et adresse).
 - Le site affiche automatiquement un bouton qui ouvre cette page : n'écris pas toi-même de lien.
 - Tu peux aussi l'ajouter spontanément quand tu décris un produit du magasin, pour que le client voie les photos.
 - N'utilise pas [[SHOW]] et [[ORDER]] dans la même réponse : au moment de la commande, seulement [[ORDER]].
@@ -136,7 +139,7 @@ module.exports = async function handler(req, res) {
 
     if (/\[\[\s*ADMIN\s*\]\]/i.test(text)) return res.status(200).json({ admin: true });
     let order = null, show = null;
-    const PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
+    const PAGES = ['casques', 'gants', 'cagoules', 'disques', 'protections', 'interphones', 'entretien', 'blousons', 'pantalons', 'bottes', 'pneus', 'huiles', 'batteries', 'eclairage', 'antivols', 'bagagerie', 'accessoires', 'autres', 'communaute', 'rayons', 'promos', 'plaquettes', 'commande', 'infos'];
     text = text.replace(/\[\[\s*SHOW\s*:\s*([a-z]{3,12})\s*\]\]/gi, (m, p) => { const k = p.toLowerCase(); if (PAGES.includes(k)) show = k; return ''; });
     text = text.replace(/\[\[\s*ORDER\s*:\s*([^\]]{2,320})\]\]/gi, (m, p) => { order = p.trim(); return ''; });
     // Retire les citations en ligne (elles sont affichées sous le message).
