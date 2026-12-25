@@ -3,7 +3,7 @@
 // Le stockage des photos demande un « Blob store » public relié au projet (variable BLOB_READ_WRITE_TOKEN).
 const crypto = require('crypto');
 const { norm, listMembers } = require('../lib/members');
-const { CATS, configured, listProducts, uploadImage, addProduct, deleteProduct, text } = require('../lib/store');
+const { CATS, configured, listProducts, uploadImage, addProduct, updateProduct, deleteProduct, text } = require('../lib/store');
 
 const SESSION_MS = 2 * 60 * 60 * 1000;
 const fails = new Map();
@@ -80,14 +80,27 @@ module.exports = async function handler(req, res) {
       if (typeof b64 !== 'string' || b64.length > 1400000) return res.status(400).json({ error: 'image' });
       const buf = Buffer.from(b64, 'base64');
       if (buf.length < 200 || buf.length > 1000000 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return res.status(400).json({ error: 'image' });
-      const count = await uploadImage(String(body.pid || ''), buf);
+      const count = await uploadImage(String(body.pid || ''), buf, body.existing === true);
       return res.status(200).json({ count });
     }
 
     if (body.action === 'add') {
       const name = text(body.name, 80), cat = String(body.cat || '');
       if (!name || !CATS[cat]) return res.status(400).json({ error: 'fields' });
-      const product = await addProduct({ name, cat, price: text(body.price, 30), desc: text(body.desc, 400) }, String(body.pid || ''));
+      const captions = Array.isArray(body.captions) ? body.captions.slice(0, 12).map((c) => text(c, 140)) : [];
+      const product = await addProduct({ name, cat, price: text(body.price, 30), desc: text(body.desc, 400), captions }, String(body.pid || ''));
+      return res.status(200).json({ product });
+    }
+
+    if (body.action === 'update') {
+      const name = text(body.name, 80), cat = String(body.cat || '');
+      if (!name || !CATS[cat]) return res.status(400).json({ error: 'fields' });
+      const capIn = body.captions && typeof body.captions === 'object' && !Array.isArray(body.captions) ? body.captions : {};
+      const captions = {};
+      Object.keys(capIn).slice(0, 12).forEach((u) => { captions[String(u).slice(0, 300)] = text(capIn[u], 140); });
+      const remove = Array.isArray(body.remove) ? body.remove.slice(0, 12).map((u) => String(u).slice(0, 300)) : [];
+      const newCaptions = Array.isArray(body.newCaptions) ? body.newCaptions.slice(0, 12).map((c) => text(c, 140)) : [];
+      const product = await updateProduct(String(body.id || ''), { name, cat, price: text(body.price, 30), desc: text(body.desc, 400), captions, remove, newCaptions });
       return res.status(200).json({ product });
     }
 

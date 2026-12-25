@@ -122,3 +122,14 @@ html body header .dl-app{background:#fff;color:#111;animation:dlBlink 1.1s ease-
 .dl-go[hidden]{display:none}
 .dl-more{text-align:left;margin-top:6px;font-size:14px}
 .dl-more summary{cursor:pointer;color:var(--muted);text-align:center}
+/* description de chaque photo */
+.prod .shots figure.shot{flex:0 0 100%;margin:0;position:relative;scroll-snap-align:start}
+.prod .shots figure.shot img{display:block}
+.prod .shots figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:13.5px;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78));border-radius:0 0 8px 8px}
+.cm-ph{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}
+.cm-ph img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:0 0 auto;border:1px solid var(--line)}
+.cm-ph .cm-phr{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cm-ph input{font:inherit;font-size:15px;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%;box-sizing:border-box}
+.cm-ph.off{opacity:.45}
+.cm-ph.off input{text-decoration:line-through}
+.cm-ph .cm-rm{align-self:flex-start;background:none;border:0;color:var(--red);font:inherit;font-size:13px;padding:0;cursor:pointer;text-decoration:underline}

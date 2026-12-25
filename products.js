@@ -6,7 +6,14 @@
   function card(p) {
     var c = el('div', 'card prod'); c.dataset.cat = p.cat; c.dataset.dyn = p.id;
     var shots = el('div', 'shots');
-    p.images.forEach(function (u) { if (!OK.test(u)) return; var im = el('img'); im.src = u; im.alt = p.name; im.loading = 'lazy'; im.decoding = 'async'; shots.appendChild(im); });
+    var caps = Array.isArray(p.captions) ? p.captions : [];
+    p.images.forEach(function (u, i) {
+      if (!OK.test(u)) return;
+      var cap = typeof caps[i] === 'string' ? caps[i] : '';
+      var fig = el('figure', 'shot'), im = el('img'); im.src = u; im.alt = cap || p.name; im.loading = 'lazy'; im.decoding = 'async'; fig.appendChild(im);
+      if (cap) fig.appendChild(el('figcaption', null, cap));
+      shots.appendChild(fig);
+    });
     if (!shots.children.length) return null;
     c.appendChild(shots);
     if (shots.children.length > 1) c.appendChild(el('small', 'hint', '← faites glisser →'));

@@ -103,7 +103,7 @@ module.exports = async function handler(req, res) {
     let extra = '';
     try {
       const added = await listProducts(false);
-      if (added.length) extra = '\n\nPRODUITS AJOUTÉS RÉCEMMENT (en magasin, photos sur le site)\n' + added.slice(0, 80).map((p) => '- [' + CATS[p.cat] + '] ' + p.name + ' — ' + (p.price ? 'prix : ' + p.price : 'prix sur demande') + (p.desc ? ' — ' + p.desc : '') + ' (page : ' + p.cat + ')').join('\n');
+      if (added.length) extra = '\n\nPRODUITS AJOUTÉS RÉCEMMENT (en magasin, photos sur le site)\n' + added.slice(0, 80).map((p) => '- [' + CATS[p.cat] + '] ' + p.name + ' — ' + (p.price ? 'prix : ' + p.price : 'prix sur demande') + (p.desc ? ' — ' + p.desc : '') + ((p.captions || []).filter(Boolean).length ? ' — photos : ' + p.captions.filter(Boolean).join(' / ').slice(0, 300) : '') + ' (page : ' + p.cat + ')').join('\n');
     } catch (e) {}
     const r = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',

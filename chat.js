@@ -257,6 +257,7 @@
     if (!adm.on || !adm.token) return;
     var b = botBox();
     b.appendChild(btn('Ajouter un produit', 'red', function () { adminAdd(); }));
+    b.appendChild(btn('Modifier un produit / ses photos', '', function () { adminPick(); }));
     b.appendChild(btn('Supprimer un produit', '', function () { adminDelete(); }));
     b.appendChild(btn('Membres du club (vérifier un badge)', '', function () { adminMembers(); }));
     b.appendChild(btn('Quitter', '', function () { adminQuit(); }));
@@ -277,20 +278,111 @@
     });
   }
   function field(label, node) { var w = el('label', 'cm-field'); w.appendChild(el('span', null, label)); w.appendChild(node); return w; }
+  function photoRow(parent, src, ph, val, onRemove) {
+    var row = el('div', 'cm-ph'), im = el('img'), r = el('div', 'cm-phr'), inp = el('input');
+    im.src = src; im.alt = ''; inp.type = 'text'; inp.maxLength = 140; inp.placeholder = ph; inp.value = val || '';
+    r.appendChild(inp);
+    if (onRemove) {
+      var off = false, rm = el('button', 'cm-rm', 'Retirer cette photo'); rm.type = 'button';
+      rm.addEventListener('click', function () { off = !off; row.classList.toggle('off', off); rm.textContent = off ? 'Garder cette photo' : 'Retirer cette photo'; onRemove(off); });
+      r.appendChild(rm);
+    }
+    row.appendChild(im); row.appendChild(r); parent.appendChild(row);
+    return inp;
+  }
+  function adminPick() {
+    if (!adm.token) return;
+    var b = botBox(); b.textContent = 'Chargement…';
+    post({ action: 'list', token: adm.token }).then(function (j) {
+      if (expired(j)) return b.remove();
+      b.textContent = '';
+      var list = j.products || [];
+      b.appendChild(el('b', null, list.length ? 'Quel produit voulez-vous modifier ?' : 'Aucun produit ajouté depuis ce mode.'));
+      if (!list.length) b.appendChild(el('div', 'cm-amsg', 'Les produits d’origine du site se modifient en me le demandant.'));
+      list.forEach(function (p) {
+        var row = el('div', 'cm-drow'), im = el('img'), nm = el('span', null, p.name + ' (' + p.images.length + ' photo' + (p.images.length > 1 ? 's' : '') + ')');
+        im.src = p.images[0]; im.alt = '';
+        row.appendChild(im); row.appendChild(nm); row.appendChild(btn('Modifier', 'red', function () { b.remove(); adminEdit(p); }));
+        b.appendChild(row);
+      });
+      b.appendChild(btn('Retour', '', function () { b.remove(); adminMenu(); }));
+      scroll();
+    });
+  }
+  function adminEdit(p) {
+    if (!adm.token) return;
+    var b = botBox(), f = el('form', 'cm-aform'); f.noValidate = true;
+    b.appendChild(el('b', null, 'Modifier : ' + p.name));
+    var name = el('input'), cat = el('select'), price = el('input'), desc = el('textarea'), msg = el('div', 'cm-amsg');
+    name.type = 'text'; name.maxLength = 80; name.value = p.name; price.type = 'text'; price.maxLength = 30; price.value = p.price || ''; price.placeholder = 'ex. 850 DH (facultatif)';
+    desc.maxLength = 400; desc.rows = 3; desc.value = p.desc || ''; desc.placeholder = 'facultatif';
+    Object.keys(adm.cats).forEach(function (k) { var o = el('option', null, adm.cats[k]); o.value = k; if (k === p.cat) o.selected = true; cat.appendChild(o); });
+    f.appendChild(el('div', 'cm-amsg', 'Écrivez une description pour chaque photo (elle s’affiche sur la photo, sur le site).'));
+    var olds = el('div'), removed = {}, capOld = {};
+    p.images.forEach(function (u, i) {
+      capOld[u] = photoRow(olds, u, 'Description de la photo ' + (i + 1), (p.captions || [])[i] || '', function (off) { if (off) removed[u] = 1; else delete removed[u]; });
+    });
+    f.appendChild(olds);
+    var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.multiple = true;
+    var news = el('div'), photos = [], capNew = [];
+    file.addEventListener('change', function () {
+      var room = 12 - p.images.length, files = Array.prototype.slice.call(file.files, 0, Math.max(0, room));
+      photos = []; capNew = []; news.textContent = ''; msg.textContent = files.length ? 'Préparation des photos…' : (room <= 0 ? 'Maximum 12 photos : retirez-en d’abord.' : '');
+      Promise.all(files.map(shrink)).then(function (list) {
+        photos = list; msg.textContent = file.files.length > files.length ? 'Maximum 12 photos par produit : seules ' + files.length + ' sont gardées.' : (list.length ? list.length + ' nouvelle(s) photo(s).' : msg.textContent);
+        capNew = list.map(function (d, i) { return photoRow(news, d, 'Description de la nouvelle photo ' + (i + 1), ''); }); scroll();
+      }).catch(function () { photos = []; msg.textContent = 'Photo illisible. Choisissez une autre image.'; });
+    });
+    f.appendChild(field('Ajouter des photos', file)); f.appendChild(news);
+    f.appendChild(field('Nom du produit', name)); f.appendChild(field('Catégorie', cat)); f.appendChild(field('Prix', price)); f.appendChild(field('Description du produit', desc));
+    var go = btn('Enregistrer', 'red', function () {}); go.type = 'submit';
+    var cancel = btn('Annuler', '', function () { b.remove(); adminMenu(); });
+    var row = el('div', 'cm-arow'); row.appendChild(go); row.appendChild(cancel); f.appendChild(msg); f.appendChild(row);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (!name.value.trim()) { msg.textContent = 'Écrivez le nom du produit.'; return; }
+      var kept = p.images.filter(function (u) { return !removed[u]; }).length;
+      if (!kept && !photos.length) { msg.textContent = 'Gardez ou ajoutez au moins une photo.'; return; }
+      go.disabled = cancel.disabled = true;
+      var i = 0;
+      function fail(j) {
+        if (expired(j)) return b.remove();
+        go.disabled = cancel.disabled = false;
+        msg.textContent = j.error === 'image' ? 'Photo refusée. Essayez une autre image.' : j.error === 'toomany' ? 'Maximum 12 photos par produit.' : 'Échec de l’enregistrement. Réessayez.';
+      }
+      function save() {
+        msg.textContent = 'Enregistrement…';
+        var caps = {}; Object.keys(capOld).forEach(function (u) { caps[u] = capOld[u].value; });
+        post({ action: 'update', token: adm.token, id: p.id, name: name.value, cat: cat.value, price: price.value, desc: desc.value, captions: caps, remove: Object.keys(removed), newCaptions: capNew.map(function (c) { return c.value; }) }).then(function (j) {
+          if (j.status === 200 && j.product) {
+            b.remove(); if (window.cmProducts) window.cmProducts.reload();
+            say('Produit modifié : ' + j.product.name + ' (' + j.product.images.length + ' photo(s)).', null, [], adminMenu, j.product.cat);
+          } else fail(j);
+        });
+      }
+      function next() {
+        if (i >= photos.length) return save();
+        msg.textContent = 'Envoi de la photo ' + (i + 1) + ' sur ' + photos.length + '…';
+        post({ action: 'upload', token: adm.token, pid: p.id, existing: true, image: photos[i].split(',')[1] }).then(function (j) { if (j.status === 200) { i++; next(); } else fail(j); });
+      }
+      next();
+    });
+    b.appendChild(f); scroll();
+  }
   function adminAdd() {
     if (!adm.token) return;
     var b = botBox(), f = el('form', 'cm-aform'); f.noValidate = true;
     b.appendChild(el('b', null, 'Nouveau produit'));
     var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.multiple = true;
-    var prev = el('div', 'cm-prev'), name = el('input'), cat = el('select'), price = el('input'), desc = el('textarea'), msg = el('div', 'cm-amsg');
+    var prev = el('div'), name = el('input'), cat = el('select'), price = el('input'), desc = el('textarea'), msg = el('div', 'cm-amsg');
     name.type = 'text'; name.maxLength = 80; price.type = 'text'; price.maxLength = 30; price.placeholder = 'ex. 850 DH (facultatif)'; desc.maxLength = 400; desc.rows = 3; desc.placeholder = 'facultatif';
     Object.keys(adm.cats).forEach(function (k) { var o = el('option', null, adm.cats[k]); o.value = k; cat.appendChild(o); });
-    var photos = [];
+    var photos = [], capInputs = [];
     file.addEventListener('change', function () {
       var files = Array.prototype.slice.call(file.files, 0, 12); photos = []; prev.textContent = ''; msg.textContent = files.length ? 'Préparation des photos…' : '';
       Promise.all(files.map(shrink)).then(function (list) {
         photos = list; msg.textContent = file.files.length > 12 ? 'Seules les 12 premières photos sont gardées.' : list.length + ' photo(s) prête(s).';
-        list.forEach(function (d) { var im = el('img'); im.src = d; im.alt = ''; prev.appendChild(im); }); scroll();
+        capInputs = list.map(function (d, i) { return photoRow(prev, d, 'Description de la photo ' + (i + 1) + ' (facultatif)', ''); }); scroll();
       }).catch(function () { photos = []; msg.textContent = 'Photo illisible. Choisissez une autre image.'; });
     });
     f.appendChild(field('Photos (1 à 12)', file)); f.appendChild(prev);
@@ -312,7 +404,7 @@
       function next() { // les photos partent une par une
         if (i >= photos.length) {
           msg.textContent = 'Publication en cours…';
-          return post({ action: 'add', token: adm.token, pid: pid, name: name.value, cat: cat.value, price: price.value, desc: desc.value }).then(function (j) {
+          return post({ action: 'add', token: adm.token, pid: pid, name: name.value, cat: cat.value, price: price.value, desc: desc.value, captions: capInputs.map(function (c) { return c.value; }) }).then(function (j) {
             if (j.status === 200 && j.product) {
               b.remove(); if (window.cmProducts) window.cmProducts.reload();
               say('Produit publié : ' + j.product.name + ' (' + j.product.images.length + ' photo(s)). Il est visible sur le site.', null, [], adminMenu, j.product.cat);
