@@ -3,12 +3,11 @@
   var btn = document.getElementById('dl-app'); if (!btn) return;
   var deferred = null, ov = null;
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (standalone) return; // déjà ouvert comme application
+  if (standalone) { btn.hidden = true; return; } // déjà ouvert comme application
   var ua = navigator.userAgent || '';
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
   var inApp = /FBAN|FBAV|Instagram|Snapchat|TikTok|Line\//.test(ua);
-  btn.hidden = false;
 
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
   window.addEventListener('appinstalled', function () { deferred = null; btn.hidden = true; close(); });

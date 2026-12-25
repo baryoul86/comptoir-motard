@@ -1,6 +1,6 @@
 // Comptoir Motard – service worker
 // Change le numéro de version à chaque mise à jour du site.
-const CACHE = 'comptoir-motard-v18';
+const CACHE = 'comptoir-motard-v19';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'chat.css', 'chat.js', 'products.js', 'community.js', 'install.js', 'img/badge-icon.svg', 'img/logo.webp', 'img/bg.svg', 'img/bg-dark.svg', 'img/avatar-0.webp', 'img/avatar-1.webp', 'img/avatar-2.webp'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf('/api/') !== -1) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, req.mode === 'navigate' ? { cache: 'no-cache' } : undefined)
       .then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
