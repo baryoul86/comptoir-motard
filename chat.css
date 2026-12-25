@@ -107,3 +107,10 @@ html.club-lock,html.club-lock body{overflow:hidden}
 html body header .logo img{width:min(140px,38vw)}
 html body header .dl-app{margin-top:8px;padding:8px 16px;font-size:14.5px}
 @media (display-mode: standalone){.dl-app{display:none!important}}
+/* bouton « Télécharger l'application » qui clignote */
+html body header .dl-app{animation:dlBlink 1.2s ease-in-out infinite}
+@keyframes dlBlink{
+  0%,100%{background:#fff;color:#111;box-shadow:0 0 0 2px var(--red),0 0 0 0 rgba(216,32,31,.7);transform:scale(1)}
+  50%{background:var(--red);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 10px rgba(216,32,31,0);transform:scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){html body header .dl-app{animation:none;background:var(--red);color:#fff;box-shadow:0 0 0 2px #fff}}
